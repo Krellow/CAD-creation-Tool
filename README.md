@@ -2,7 +2,7 @@
 
 Reads a window schedule from Excel and writes a DXF (R2018, millimetres) with one elevation per window, for opening in AutoCAD. Plan and fixed decisions: [docs/handover.md](docs/handover.md).
 
-Status: Milestones 1 and 2 (Excel reader, unit conversion, validation). Drawing comes next.
+Status: Milestone 3 (frame, sash, floor line, dimensions, label, grid). Opening symbols for non-fixed types come in Milestone 4.
 
 ## Setup
 
@@ -10,6 +10,14 @@ Status: Milestones 1 and 2 (Excel reader, unit conversion, validation). Drawing 
 pip install -r requirements.txt
 python -m pytest
 ```
+
+## Run
+
+```
+python make_elevations.py samples/window_schedule_template.xlsx out.dxf
+```
+
+Open the DXF in AutoCAD and save as DWG there. Settings (text heights, layers, grid columns, dimension style) are in `window_elevations/config.py`.
 
 ## Excel format
 
