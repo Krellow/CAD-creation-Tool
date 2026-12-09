@@ -162,7 +162,7 @@ Architecture note: the reader returns raw cell values (`RawRow`); the validator 
 
 ### Git
 - Repo `Krellow/CAD-creation-Tool`, branch `claude/project-thread-w0hh5r`. No PR yet.
-- Pushed: M1–M2 commit. **Not pushed** (local only in the cloud session that built them): M3 commit, macro template commit, this handover update. Ask the user before pushing.
+- Everything up to and including this handover update is pushed to the branch.
 
 ### Outputs on the user's PC
 All review outputs go to `K:\Programs\Github Projects\cadcreationtool\review\` (user's standing request):
