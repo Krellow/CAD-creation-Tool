@@ -166,3 +166,11 @@ def test_template_has_dropdowns(tmp_path):
     lists = [dv.formula1 for dv in ws.data_validations.dataValidation if dv.type == "list"]
     assert '"Fixed,Single-hung,Double-hung,Casement,Sliding"' in lists
     assert '"mm,in,ft"' in lists
+
+
+def test_messy_sample_reports_each_error():
+    from pathlib import Path
+    path = Path(__file__).parent.parent / "samples" / "messy_example.xlsx"
+    valid, report = validate(read_rows(path))
+    assert [r.number for r in valid] == ["W1", "W2", "W7"]
+    assert len(report.format().splitlines()) == 6  # header + 5 errors
