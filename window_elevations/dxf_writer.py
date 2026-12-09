@@ -23,8 +23,9 @@ def new_document() -> Drawing:
     doc.header["$LUNITS"] = 2       # decimal
     doc.header["$LTSCALE"] = 50.0
 
-    for name, colour in config.LAYERS.values():
-        doc.layers.add(name, color=colour)
+    for key, (name, colour) in config.LAYERS.items():
+        doc.layers.add(name, color=colour, lineweight=config.LINEWEIGHTS.get(key, -3))
+    doc.header["$LWDISPLAY"] = 1  # show lineweights
 
     if config.TEXT_STYLE not in doc.styles:
         doc.styles.add(config.TEXT_STYLE, font=config.TEXT_FONT)

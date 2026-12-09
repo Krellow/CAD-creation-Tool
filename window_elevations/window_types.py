@@ -1,9 +1,10 @@
 """Per-type elevation geometry.
 
-Every type draws the same frame and sash; a type only adds its opening
-symbol. To add a type: write a function `symbol(layout, rec, sash, layer)`
-that draws into `layout`, register it in SYMBOLS under its canonical name,
-and add the name to config.WINDOW_TYPES.
+Every window gets an outer frame. A type function then
+draws what is inside the frame (sashes, glass, opening symbol). To add a
+type: write `fn(layout, rec, inner, lyr)` that draws into `layout`, where
+`inner` is the opening inside the frame and `lyr` the symbol layer; register
+it in TYPES under its canonical name and add the name to config.WINDOW_TYPES.
 """
 from __future__ import annotations
 
@@ -31,58 +32,80 @@ def layer(key: str) -> str:
     return config.LAYERS[key][0]
 
 
-def draw_frame_and_sash(layout, rec: WindowRecord) -> Rect:
-    """Outer frame and inner sash. Origin = bottom-left of the window."""
-    outer = Rect(0, 0, rec.width, rec.height)
-    f = rec.frame_width
-    sash = Rect(f, f, rec.width - f, rec.height - f)
-    layout.add_lwpolyline(outer.corners, close=True, dxfattribs={"layer": layer("frame")})
-    layout.add_lwpolyline(sash.corners, close=True, dxfattribs={"layer": layer("sash")})
-    return sash
+def _line(layout, a, b, key, **attribs):
+    layout.add_line(a, b, dxfattribs={"layer": layer(key), **attribs})
 
 
-def _fixed(layout, rec, sash, lyr):
-    pass  # fixed windows have no opening symbol
+def _rect(layout, r: Rect, key):
+    layout.add_lwpolyline(r.corners, close=True, dxfattribs={"layer": layer(key)})
 
 
-def _line(layout, a, b, lyr):
-    layout.add_line(a, b, dxfattribs={"layer": lyr})
+def _glass(layout, r: Rect):
+    """Glass pane with two diagonal reflection lines near the upper right."""
+    if r.x1 - r.x0 < 20 or r.y1 - r.y0 < 20:
+        return
+    _rect(layout, r, "glass")
+    s = min(r.x1 - r.x0, r.y1 - r.y0)
+    if s < 250:
+        return
+    for dx in (0, -0.1 * s):
+        _line(layout, (r.x1 - .55 * s + dx, r.y1 - .55 * s),
+              (r.x1 - .15 * s + dx, r.y1 - .15 * s), "glass")
 
 
-def _casement(layout, rec, sash, lyr):
-    """Triangle whose point touches the hinge side."""
-    my = (sash.y0 + sash.y1) / 2
-    if config.CASEMENT_HINGE_SIDE == "right":
-        far, hinge = sash.x0, sash.x1
-    else:
-        far, hinge = sash.x1, sash.x0
-    _line(layout, (far, sash.y0), (hinge, my), lyr)
-    _line(layout, (far, sash.y1), (hinge, my), lyr)
+def _sash(layout, r: Rect):
+    """Sash outline with its glass inset by the bead width."""
+    _rect(layout, r, "sash")
+    b = config.BEAD_WIDTH
+    _glass(layout, Rect(r.x0 + b, r.y0 + b, r.x1 - b, r.y1 - b))
 
 
-def _hung(layout, rec, sash, lyr):
-    """Horizontal meeting rail across the middle of the sash."""
-    my = (sash.y0 + sash.y1) / 2
-    _line(layout, (sash.x0, my), (sash.x1, my), lyr)
+def _arrow(layout, x_from, x_to, y):
+    d = 1 if x_to > x_from else -1
+    _line(layout, (x_from, y), (x_to, y), "symbols")
+    _line(layout, (x_to, y), (x_to - d * 80, y + 40), "symbols")
+    _line(layout, (x_to, y), (x_to - d * 80, y - 40), "symbols")
 
 
-def _sliding(layout, rec, sash, lyr):
-    """Centre divider with an arrow on each panel, pointing opposite ways."""
-    mx, my = (sash.x0 + sash.x1) / 2, (sash.y0 + sash.y1) / 2
-    _line(layout, (mx, sash.y0), (mx, sash.y1), lyr)
-    pw = sash.x1 - mx
-    head = min(80.0, pw * 0.15)
-    for x_from, x_to in ((mx - pw * 0.2, sash.x0 + pw * 0.2),
-                         (mx + pw * 0.2, sash.x1 - pw * 0.2)):
-        d = 1 if x_to > x_from else -1
-        _line(layout, (x_from, my), (x_to, my), lyr)
-        _line(layout, (x_to, my), (x_to - d * head, my + head / 2), lyr)
-        _line(layout, (x_to, my), (x_to - d * head, my - head / 2), lyr)
+def _fixed(layout, rec, inner, lyr):
+    _sash(layout, inner)
 
 
-SymbolFn = Callable[[object, WindowRecord, Rect, str], None]
+def _casement(layout, rec, inner, lyr):
+    """Dashed triangle whose point touches the hinge side; handle opposite."""
+    _sash(layout, inner)
+    my = (inner.y0 + inner.y1) / 2
+    right = config.CASEMENT_HINGE_SIDE == "right"
+    far, hinge = (inner.x0, inner.x1) if right else (inner.x1, inner.x0)
+    dashed = {"linetype": "DASHED"}
+    _line(layout, (far, inner.y0), (hinge, my), "symbols", **dashed)
+    _line(layout, (far, inner.y1), (hinge, my), "symbols", **dashed)
+    cx = far + (config.BEAD_WIDTH / 2 if right else -config.BEAD_WIDTH / 2)
+    _rect(layout, Rect(cx - 12, my - 60, cx + 12, my + 60), "symbols")
 
-SYMBOLS: dict[str, SymbolFn] = {
+
+def _hung(layout, rec, inner, lyr):
+    """Upper and lower sash overlapping at a meeting rail."""
+    my = (inner.y0 + inner.y1) / 2
+    r = config.MEETING_RAIL
+    _sash(layout, Rect(inner.x0, my - r, inner.x1, inner.y1))
+    _sash(layout, Rect(inner.x0, inner.y0, inner.x1, my + r))
+
+
+def _sliding(layout, rec, inner, lyr):
+    """Two overlapping sashes, an arrow on each pointing opposite ways."""
+    mx, my = (inner.x0 + inner.x1) / 2, (inner.y0 + inner.y1) / 2
+    r = config.MEETING_RAIL
+    _sash(layout, Rect(inner.x0, inner.y0, mx + r, inner.y1))
+    _sash(layout, Rect(mx - r, inner.y0, inner.x1, inner.y1))
+    pw = (inner.x1 - inner.x0) / 2
+    _arrow(layout, mx - pw * .2, inner.x0 + pw * .25, my)
+    _arrow(layout, mx + pw * .2, inner.x1 - pw * .25, my)
+
+
+TypeFn = Callable[[object, WindowRecord, Rect, str], None]
+
+TYPES: dict[str, TypeFn] = {
     "Fixed": _fixed,
     "Casement": _casement,
     "Single-hung": _hung,
@@ -92,10 +115,12 @@ SYMBOLS: dict[str, SymbolFn] = {
 
 
 def draw_window(layout, rec: WindowRecord) -> bool:
-    """Draw frame, sash and symbol. Returns False if the type has no symbol yet."""
-    sash = draw_frame_and_sash(layout, rec)
-    fn = SYMBOLS.get(rec.type)
+    """Draw the frame and the type's contents. Origin = bottom-left of the window.
+    Returns False if the type has no drawing function."""
+    fn = TYPES.get(rec.type)
     if fn is None:
         return False
-    fn(layout, rec, sash, layer("symbols"))
+    w, h, f = rec.width, rec.height, rec.frame_width
+    _rect(layout, Rect(0, 0, w, h), "frame")
+    fn(layout, rec, Rect(f, f, w - f, h - f), layer("symbols"))
     return True

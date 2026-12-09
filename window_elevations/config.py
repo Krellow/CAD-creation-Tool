@@ -37,12 +37,23 @@ LABEL_GAP = 200.0        # window top to label baseline
 # Floor line extends this far past each side of the window.
 FLOOR_OVERHANG = 500.0
 
+# Window detailing (mm).
+BEAD_WIDTH = 40.0        # sash rail width: sash edge to glass edge
+MEETING_RAIL = 15.0      # half the overlap of two sashes at a meeting rail
+
 # Layer name -> ACI colour.
 LAYERS = {
     "frame": ("WIN-FRAME", 7),
     "sash": ("WIN-SASH", 4),
+    "glass": ("WIN-GLASS", 5),
     "symbols": ("WIN-SYMBOL", 1),
     "text": ("WIN-TEXT", 2),
     "dimensions": ("WIN-DIM", 3),
     "floor": ("WIN-FLOOR", 8),
+}
+
+# Layer key -> lineweight in 1/100 mm (heavy frame, light glass).
+LINEWEIGHTS = {
+    "frame": 50, "sash": 25, "glass": 13,
+    "symbols": 18, "text": 18, "dimensions": 13, "floor": 35,
 }

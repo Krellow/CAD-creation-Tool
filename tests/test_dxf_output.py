@@ -145,20 +145,40 @@ def test_label_fits_cell_for_tiny_window():
     assert e.width >= len(label_text(r)) * config.LABEL_TEXT_HEIGHT * 0.6
 
 
-def test_opening_symbols_drawn_for_each_type():
-    import ezdxf
-    from window_elevations.dxf_writer import build, block_name
-    from window_elevations.validator import WindowRecord
-    import inspect
-    fields = [f for f in inspect.signature(WindowRecord).parameters]
-    expected = {"Fixed": 0, "Casement": 2, "Single-hung": 1, "Double-hung": 1, "Sliding": 7}
-    for typ, n in expected.items():
-        kw = dict(number="W1", type=typ, width=1200.0, height=1500.0,
-                  frame_width=60.0, sill_height=900.0, quantity=1, row_number=2)
-        doc, warnings = build([WindowRecord(**{k: kw[k] for k in fields})])
-        assert warnings == []
-        blk = doc.blocks.get(block_name("W1"))
-        assert sum(1 for e in blk if e.dxf.layer == "WIN-SYMBOL") == n, typ
+def test_each_type_draws_its_contents(written):
+    def count(typ, key, kind=None):
+        blk = written([rec(type=typ)]).blocks.get("WIN_W1")
+        return sum(1 for e in blk if e.dxf.layer == config.LAYERS[key][0]
+                   and (kind is None or e.dxftype() == kind))
+
+    sashes = {"Fixed": 1, "Casement": 1, "Single-hung": 2, "Double-hung": 2, "Sliding": 2}
+    for typ, n in sashes.items():
+        assert count(typ, "sash", "LWPOLYLINE") == n, typ
+        assert count(typ, "glass", "LWPOLYLINE") == n, typ
+        assert count(typ, "frame") == 1, typ
+    assert count("Fixed", "symbols") == 0
+    assert count("Single-hung", "symbols") == 0
+    assert count("Casement", "symbols", "LINE") == 2     # dashed swing triangle
+    assert count("Casement", "symbols", "LWPOLYLINE") == 1  # handle
+    assert count("Sliding", "symbols", "LINE") == 6      # two arrows
+
+
+def test_casement_hinge_side_and_dashed_swing(written, monkeypatch):
+    def apex_x(side):
+        monkeypatch.setattr(config, "CASEMENT_HINGE_SIDE", side)
+        blk = written([rec(type="Casement")]).blocks.get("WIN_W1")
+        lines = [e for e in blk if e.dxftype() == "LINE"
+                 and e.dxf.layer == config.LAYERS["symbols"][0]]
+        assert all(e.dxf.linetype == "DASHED" for e in lines)
+        return lines[0].dxf.end.x
+    assert apex_x("left") == pytest.approx(60)
+    assert apex_x("right") == pytest.approx(1140)
+
+
+def test_layers_have_lineweights(written):
+    doc = written([rec()])
+    for key, wgt in config.LINEWEIGHTS.items():
+        assert doc.layers.get(config.LAYERS[key][0]).dxf.lineweight == wgt
 
 
 def test_twenty_windows_no_overlap():
