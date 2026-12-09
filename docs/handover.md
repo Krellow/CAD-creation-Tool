@@ -15,12 +15,13 @@ Updated 2026-12-09.
 - Bad Excel rows are reported with row numbers and skipped. Valid rows still draw.
 
 ## Status
-Done: Excel reader, validator, drawing, dimensions, layout, Excel template with dropdowns, all five opening symbols, 20-window layout test. 92 tests pass.
-Not done: your review of the DXFs in AutoCAD, and packaging.
+Done: Excel reader, validator, drafter-style drawing for all five types, dimensions, layout (20-window test), Excel template with dropdowns, messy-rows sample, README. 93 tests pass.
+Not done: your review of the DXFs in AutoCAD.
 
 ## Next
-1. You review `review\m4_sample.dxf` and `review\m5_20windows.dxf` in AutoCAD.
-2. Packaging: README refresh, messy-rows sample, refreshed sample DXF.
+1. You review `review\sample_5windows.dxf` and `review\stress_test_20windows.dxf` in AutoCAD.
+2. Design tweaks as needed (see README, "Changing the design").
+3. Open a pull request when you are happy.
 
 ## Where things are
 - Code: `original\` (clone of GitHub `Krellow/CAD-creation-Tool`, branch `claude/project-thread-w0hh5r`). My changes since then (symbols, tests) are not committed or pushed.
