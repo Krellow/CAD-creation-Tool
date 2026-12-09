@@ -143,3 +143,32 @@ def test_label_fits_cell_for_tiny_window():
     r = rec("W100", type="Double-hung", width=300, height=300, quantity=12)
     e = extents(r)
     assert e.width >= len(label_text(r)) * config.LABEL_TEXT_HEIGHT * 0.6
+
+
+def test_opening_symbols_drawn_for_each_type():
+    import ezdxf
+    from window_elevations.dxf_writer import build, block_name
+    from window_elevations.validator import WindowRecord
+    import inspect
+    fields = [f for f in inspect.signature(WindowRecord).parameters]
+    expected = {"Fixed": 0, "Casement": 2, "Single-hung": 1, "Double-hung": 1, "Sliding": 7}
+    for typ, n in expected.items():
+        kw = dict(number="W1", type=typ, width=1200.0, height=1500.0,
+                  frame_width=60.0, sill_height=900.0, quantity=1, row_number=2)
+        doc, warnings = build([WindowRecord(**{k: kw[k] for k in fields})])
+        assert warnings == []
+        blk = doc.blocks.get(block_name("W1"))
+        assert sum(1 for e in blk if e.dxf.layer == "WIN-SYMBOL") == n, typ
+
+
+def test_twenty_windows_no_overlap():
+    import itertools
+    sizes = [(300, 300, 0), (6000, 3000, 2000), (450, 2400, 100), (3000, 600, 1500),
+             (1200, 1500, 900), (900, 1200, 1000)]
+    types = ["Fixed", "Casement", "Single-hung", "Double-hung", "Sliding"]
+    records = [rec(f"W{i + 1}", type=types[i % 5], width=w, height=h, frame_width=40,
+                   sill_height=s, quantity=i % 12 + 1)
+               for i, (w, h, s) in zip(range(20), itertools.cycle(sizes))]
+    boxes = _boxes(records)
+    for i, j in itertools.combinations(range(20), 2):
+        assert not _overlap(boxes[i], boxes[j]), (records[i].number, records[j].number)

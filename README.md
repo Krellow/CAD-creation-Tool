@@ -1,6 +1,6 @@
 # Window Elevation Tool
 
-Reads a window schedule from Excel and writes a DXF (R2018, millimetres) with one elevation per window, for opening in AutoCAD. Plan and fixed decisions: [docs/handover.md](docs/handover.md).
+Reads a window schedule from Excel and writes a DXF (R2018, millimetres) with one elevation per window, for opening in AutoCAD. Short plan and decisions: [docs/handover.md](docs/handover.md).
 
 Status: Milestone 3 (frame, sash, floor line, dimensions, label, grid). Opening symbols for non-fixed types come in Milestone 4.
 

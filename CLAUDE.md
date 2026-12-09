@@ -1,6 +1,6 @@
 # Window Elevation Tool
 
-Read `docs/handover.md` first. Section 2 decisions are fixed; section 11 is the working agreement (ask before pushing or changing a section-2 decision); section 13 is current progress and next steps.
+Read `docs/handover.md` first. It holds the fixed decisions, working rules (ask before pushing or changing a decision), status and next steps.
 
 - Run tests: `python -m pytest`
 - Run: `python make_elevations.py samples/window_schedule_template.xlsm out.dxf`
