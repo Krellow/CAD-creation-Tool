@@ -25,10 +25,6 @@ EXAMPLE_ROWS = [
 
 DATA_ROWS = 200  # rows that get dropdowns/validation
 
-# Hidden helper column used by the .xlsm macro (tools/vba/WindowsSheet.vba)
-# to remember each row's previous unit. The reader ignores it.
-PREV_UNIT_HEADER = "_PrevUnit"
-
 
 def build_workbook(examples: bool = True) -> Workbook:
     wb = Workbook()
@@ -43,13 +39,9 @@ def build_workbook(examples: bool = True) -> Workbook:
         ws.column_dimensions[get_column_letter(c)].width = 14
     ws.freeze_panes = "A2"
 
-    prev_col = len(headers) + 1
-    ws.cell(row=1, column=prev_col, value=PREV_UNIT_HEADER)
-    ws.column_dimensions[get_column_letter(prev_col)].hidden = True
-
     if examples:
         for r in EXAMPLE_ROWS:
-            ws.append(list(r) + [r[-1]])
+            ws.append(list(r))
 
     col = {f: get_column_letter(i + 1) for i, f in enumerate(COLUMNS)}
     last = DATA_ROWS + 1

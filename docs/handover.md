@@ -15,7 +15,7 @@ Updated 2026-12-09.
 - Bad Excel rows are reported with row numbers and skipped. Valid rows still draw.
 
 ## Status
-Done: Excel reader, validator, drawing, dimensions, layout, Excel template (plain and macro versions), all five opening symbols, 20-window layout test. 92 tests pass.
+Done: Excel reader, validator, drawing, dimensions, layout, Excel template with dropdowns, all five opening symbols, 20-window layout test. 92 tests pass.
 Not done: your review of the DXFs in AutoCAD, and packaging.
 
 ## Next

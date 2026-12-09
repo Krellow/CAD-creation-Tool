@@ -21,7 +21,7 @@ Open the DXF in AutoCAD and save as DWG there. Settings (text heights, layers, g
 
 ## Excel format
 
-Use `samples/window_schedule_template.xlsm` (dropdowns for Type and Unit). Click *Enable Content* when opening it: changing a row's Unit then converts that row's Width, Height, Frame Width and Sill Height in place (macro in `tools/vba/WindowsSheet.vba`, previous unit kept in hidden column I). `samples/window_schedule_template.xlsx` is the same without the macro. First sheet, header in row 1; column order doesn't matter, extra columns are ignored.
+Use `samples/window_schedule_template.xlsx` (dropdowns for Type and Unit). First sheet, header in row 1; column order doesn't matter, extra columns are ignored.
 
 | Column | Notes |
 |---|---|
@@ -36,4 +36,4 @@ Frame width must be less than half the width and half the height. Bad rows are r
 
 Check a schedule: `python -m window_elevations.validator schedule.xlsx`
 
-Regenerate the templates: `python -m window_elevations.template samples/window_schedule_template.xlsx`, then on Windows with Excel `powershell -ExecutionPolicy Bypass -File tools\build_xlsm.ps1` (needs "Trust access to the VBA project object model" on while it runs).
+Regenerate the template: `python -m window_elevations.template samples/window_schedule_template.xlsx`
