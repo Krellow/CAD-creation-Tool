@@ -166,3 +166,22 @@ def test_template_has_dropdowns(tmp_path):
     lists = [dv.formula1 for dv in ws.data_validations.dataValidation if dv.type == "list"]
     assert '"Fixed,Single-hung,Double-hung,Casement,Sliding"' in lists
     assert '"mm,in,ft"' in lists
+
+
+def test_template_prev_unit_column_hidden_and_ignored(tmp_path):
+    from openpyxl import load_workbook
+    from window_elevations.template import PREV_UNIT_HEADER, write_template
+    path = write_template(tmp_path / "t.xlsx")
+    ws = load_workbook(path).active
+    assert ws["I1"].value == PREV_UNIT_HEADER
+    assert ws.column_dimensions["I"].hidden
+    assert ws["I2"].value == ws["H2"].value
+    assert "_PrevUnit" not in read_rows(path)[0].values
+
+
+def test_macro_template_reads_clean():
+    from pathlib import Path
+    path = Path(__file__).parent.parent / "samples" / "window_schedule_template.xlsm"
+    valid, report = validate(read_rows(path))
+    assert not report, report.format()
+    assert len(valid) == 5
