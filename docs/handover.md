@@ -19,13 +19,13 @@ Done: Excel reader, validator, drafter-style drawing for all five types, dimensi
 Not done: your review of the DXFs in AutoCAD.
 
 ## Next
-1. You review `review\sample_5windows.dxf` and `review\stress_test_20windows.dxf` in AutoCAD.
+1. You review `review/sample_5windows.dxf` and `review/stress_test_20windows.dxf` in AutoCAD.
 2. Design tweaks as needed (see README, "Changing the design").
 3. Open a pull request when you are happy.
 
 ## Where things are
-- Code: `original\` (clone of GitHub `Krellow/CAD-creation-Tool`, branch `claude/project-thread-w0hh5r`). My changes since then (symbols, tests) are not committed or pushed.
-- Review outputs: `review\`.
+- Code: this repo (GitHub `Krellow/CAD-creation-Tool`, branch `main`). Everything is committed and pushed.
+- Review outputs: `review/` (in this repo).
 - `simple\` is a rejected rebuild and can be deleted.
 
 ## Rules
