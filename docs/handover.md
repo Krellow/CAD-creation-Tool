@@ -19,13 +19,14 @@ Done: Excel reader, validator, drafter-style drawing for all five types, dimensi
 Not done: your review of the DXFs in AutoCAD.
 
 ## Next
-1. You review `review/sample_5windows.dxf` and `review/stress_test_20windows.dxf` in AutoCAD.
+1. You review `review/drafter-style-elevations/sample_5windows.dxf` and `review/drafter-style-elevations/stress_test_20windows.dxf` in AutoCAD.
 2. Design tweaks as needed (see README, "Changing the design").
 3. Open a pull request when you are happy.
 
 ## Where things are
 - Code: this repo (GitHub `Krellow/CAD-creation-Tool`, branch `main`). Everything is committed and pushed.
-- Review outputs: `review/` (in this repo).
+- Review outputs: `review/<milestone>/` in this repo. Current milestone: `review/drafter-style-elevations/`.
+- Test schedules: `samples/` (includes `stress_test_20windows.xlsx`).
 - `simple\` is a rejected rebuild and can be deleted.
 
 ## Rules
